@@ -1,5 +1,3 @@
-package com.kdt.filerapi;
-
 /*
  * Copyright (C) 2012 Paul Burke
  *
@@ -16,6 +14,8 @@ package com.kdt.filerapi;
  * limitations under the License.
  */
 
+package com.ipaulpro.afilechooser;
+
 import android.content.*;
 import android.view.*;
 import android.widget.*;
@@ -30,7 +30,7 @@ import net.kdt.pojavlaunch.*;
  * @author paulburke (ipaulpro)
  *
  * @addDate 2018-08-08
- * @addToMyProject khanhduy032 (kdt032)
+ * @addToMyProject khanhduy032
  */
 public class FileListAdapter extends BaseAdapter {
 
