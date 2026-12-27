@@ -72,6 +72,12 @@
         android:key="microphone_permission_request"
         />
 
+    <Preference
+        android:title="@string/preference_about_title"
+        android:summary="@string/preference_about_description"
+        android:key="trg_about_credits"
+        />
+
 
 
 

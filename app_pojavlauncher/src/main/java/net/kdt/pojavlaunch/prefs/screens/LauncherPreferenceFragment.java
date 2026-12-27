@@ -8,11 +8,14 @@ import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 
+import net.kdt.pojavlaunch.BuildConfig;
 import net.kdt.pojavlaunch.LauncherActivity;
 import net.kdt.pojavlaunch.R;
+import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
 /**
@@ -31,6 +34,7 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     public void onCreatePreferences(Bundle b, String str) {
         addPreferencesFromResource(R.xml.pref_main);
         setupNotificationRequestPreference();
+        setupAboutPreference();
     }
 
     private void setupNotificationRequestPreference() {
@@ -51,6 +55,28 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
             });
         }else{
             mRequestNotificationPermissionPreference.setVisible(false);
+        }
+    }
+
+    private void setupAboutPreference() {
+        Preference aboutPref = findPreference("trg_about_credits");
+        if (aboutPref != null) {
+            aboutPref.setSummary("v" + BuildConfig.VERSION_NAME + " \u2022 LGPL-3.0 \u2022 Credits");
+            aboutPref.setOnPreferenceClickListener(preference -> {
+                String aboutText;
+                try {
+                    aboutText = Tools.read(requireContext().getAssets().open("about_en.txt"));
+                } catch (Exception e) {
+                    aboutText = "TRG Launcher v" + BuildConfig.VERSION_NAME +
+                            "\nLicensed under GNU LGPL-3.0\nBased on Amethyst-Android (AngelAuraMC) & PojavLauncher.";
+                }
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.about_dialog_title)
+                        .setMessage("Version: " + BuildConfig.VERSION_NAME + "\nPackage: " + BuildConfig.APPLICATION_ID + "\n\n" + aboutText)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+                return true;
+            });
         }
     }
 

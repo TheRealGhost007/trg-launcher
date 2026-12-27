@@ -41,7 +41,7 @@ def getVersionName = {
             return ("LOCAL-" + "${getDate()}")
         }else {
             // Used by github actions
-            TAG_STRING =  'amethyst-legacy-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
+            TAG_STRING =  'trg-launcher-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
         }
 
     }
@@ -85,22 +85,11 @@ android {
             keyAlias "androiddebugkey"
             keyPassword "android"
         }
-        customRelease {
-            storeFile file("aamc_upload.jks")
-            storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-            keyAlias "android_github_release"
-            keyPassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-        }
-        googlePlayBuild {
-            storeFile file("upload.jks")
-            storePassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-            keyAlias "upload"
-            keyPassword System.getenv("GPLAY_KEYSTORE_PASSWORD")
-        }
+        // Upstream release keystores (aamc_upload.jks / upload.jks) removed in TRG Launcher fork.
     }
 
     defaultConfig {
-        applicationId "org.angelauramc.amethyst"
+        applicationId "org.trgmediagroup.launcher"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 10000000
@@ -122,11 +111,11 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Amethyst (Debug)"
-            resValue "string", "app_short_name", "Amethyst (Debug)"
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst.debug'
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'org.angelauramc.amethyst.scoped.controlfolder.debug'
+            resValue "string", "app_name", "TRG Launcher"
+            resValue "string", "app_short_name", "TRG Launcher"
+            resValue 'string', 'application_package', 'org.trgmediagroup.launcher.debug'
+            resValue 'string', 'storageProviderAuthorities', 'org.trgmediagroup.launcher.scoped.gamefolder.debug'
+            resValue 'string', 'shareProviderAuthority', 'org.trgmediagroup.launcher.scoped.controlfolder.debug'
         }
         proguard {
             initWith debug
@@ -142,19 +131,12 @@ android {
             // Don't set to true or java.awt will be a.a or something similar.
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.customRelease
-            // defaultConfig already set
-            // multiDexEnabled = true
-            // debuggable = true
-            resValue "string", "app_name", "Amethyst"
-            resValue "string", "app_short_name", "Amethyst"
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder'
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst'
-        }
-        gplay {
-            initWith release
-            signingConfig signingConfigs.googlePlayBuild
-            matchingFallbacks = [ 'release' ]
+            // Configure a private release signingConfig locally when building signed releases.
+            resValue "string", "app_name", "TRG Launcher"
+            resValue "string", "app_short_name", "TRG Launcher"
+            resValue 'string', 'storageProviderAuthorities', 'org.trgmediagroup.launcher.scoped.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'org.trgmediagroup.launcher.scoped.controlfolder'
+            resValue 'string', 'application_package', 'org.trgmediagroup.launcher'
         }
     }
 
@@ -200,7 +182,6 @@ android {
 afterEvaluate {
     def componentJars = [
             ":forge_installer:jar",
-            ":arc_dns_injector:jar",
             ":MioLibPatcher:jar",
             ":jre_lwjgl3glfw:jar"
     ]
