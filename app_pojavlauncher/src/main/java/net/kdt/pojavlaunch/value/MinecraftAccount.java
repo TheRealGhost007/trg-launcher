@@ -58,7 +58,8 @@ public class MinecraftAccount {
     }
     
     public String save(String outPath) throws IOException {
-        Tools.write(outPath, Tools.GLOBAL_GSON.toJson(this));
+        String json = Tools.GLOBAL_GSON.toJson(this);
+        Tools.write(outPath, AccountCrypto.encrypt(json));
         return username;
     }
     
@@ -73,7 +74,18 @@ public class MinecraftAccount {
     public static MinecraftAccount load(String name) {
         if(!accountExists(name)) return null;
         try {
-            MinecraftAccount acc = parse(Tools.read(Tools.DIR_ACCOUNT_NEW + "/" + name + ".json"));
+            String accountPath = Tools.DIR_ACCOUNT_NEW + "/" + name + ".json";
+            String rawContent = Tools.read(accountPath);
+            boolean wasEncrypted = AccountCrypto.isEncrypted(rawContent);
+            String jsonContent = wasEncrypted ? AccountCrypto.decrypt(rawContent) : rawContent;
+            MinecraftAccount acc = parse(jsonContent);
+            if (!wasEncrypted && acc != null) {
+                try {
+                    acc.save(accountPath);
+                } catch (Exception ignored) {
+                    // Best-effort migration of legacy plaintext account file
+                }
+            }
             if (acc.accessToken == null) {
                 acc.accessToken = "0";
             }
@@ -93,7 +105,7 @@ public class MinecraftAccount {
                 acc.msaRefreshToken = "0";
             }
             return acc;
-        } catch(NullPointerException | IOException | JsonSyntaxException e) {
+        } catch(Exception e) {
             Log.e(MinecraftAccount.class.getName(), "Caught an exception while loading the profile",e);
             return null;
         }

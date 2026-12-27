@@ -402,9 +402,7 @@ public class JREUtils {
             }
         }
 
-        if(LauncherPreferences.PREF_ARC_CAPES) {
-            userArgs.add("-javaagent:"+new File(Tools.DIR_DATA,"arc_dns_injector/arc_dns_injector.jar").getAbsolutePath()+"=23.95.137.176");
-        }
+        // Cosmetica cape DNS redirect (arc_dns_injector) removed in TRG Launcher
 
         userArgs.addAll(JVMArgs);
         activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.autoram_info_msg,LauncherPreferences.PREF_RAM_ALLOCATION), Toast.LENGTH_SHORT).show());

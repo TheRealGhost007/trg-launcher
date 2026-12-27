@@ -23,8 +23,13 @@ import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 public class NewJREUtil {
     private static boolean checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) {
@@ -195,12 +200,57 @@ public class NewJREUtil {
                     null,
                     monitor
             );
+            verifyDownloadedJreSha256(outputFile, javaVersion, arch);
             String jreName = "External-" + javaVersion;
             MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR, new FileInputStream(outputFile), jreName);
             MultiRTUtils.postPrepare(jreName);
             outputFile.delete();
         } catch (IOException e) {
             throw new RuntimeException("Failed to download Java "+javaVersion+" for "+arch, e);
+        }
+    }
+
+    // TODO: Upstream AngelAuraMC/angelauramc-openjdk-build releases currently do not publish
+    // .sha256 checksum files alongside the JRE tarballs (jre{ver}-android-{arch}.tar.xz).
+    // Once JRE artifacts are self-hosted or upstream publishes hashes, populate EXPECTED_JRE_SHA256
+    // with "<version>-<arch>" -> "<lowercase hex sha256>" so downloads are strictly verified.
+    private static final Map<String, String> EXPECTED_JRE_SHA256 = Collections.emptyMap();
+
+    private static void verifyDownloadedJreSha256(File file, int javaVersion, String arch) throws IOException {
+        String actualHash = computeSha256(file);
+        String key = javaVersion + "-" + arch;
+        String expectedHash = EXPECTED_JRE_SHA256.get(key);
+        if (expectedHash != null) {
+            if (!expectedHash.equalsIgnoreCase(actualHash)) {
+                file.delete();
+                throw new IOException("SHA-256 mismatch for JRE " + key +
+                        ": expected " + expectedHash + ", got " + actualHash);
+            }
+            Log.i("NewJREUtil", "Verified SHA-256 for JRE " + key + ": " + actualHash);
+        } else {
+            Log.w("NewJREUtil", "No pinned SHA-256 configured for JRE " + key +
+                    " (upstream does not publish checksum files); computed SHA-256=" + actualHash);
+        }
+    }
+
+    private static String computeSha256(File file) throws IOException {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[8192];
+            try (FileInputStream fis = new FileInputStream(file)) {
+                int n;
+                while ((n = fis.read(buf)) != -1) {
+                    digest.update(buf, 0, n);
+                }
+            }
+            byte[] hash = digest.digest();
+            StringBuilder sb = new StringBuilder(hash.length * 2);
+            for (byte b : hash) {
+                sb.append(String.format(Locale.US, "%02x", b));
+            }
+            return sb.toString();
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException("SHA-256 algorithm unavailable", e);
         }
     }
 
