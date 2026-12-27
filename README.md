@@ -1,3 +1,28 @@
+# TRG Launcher
+
+**TRG Launcher** is a private build of a Minecraft: Java Edition launcher for Android, maintained by TRG Media Group (Elijah Bucklin). It is based on [Angel Aura Amethyst](https://github.com/AngelAuraMC/Amethyst-Android), which is itself based on [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) and [Boardwalk](https://github.com/zhuowei/Boardwalk). Full credit for the launcher goes to those projects and their contributors.
+
+- App ID: `org.trgmediagroup.launcher`
+- License: [GNU LGPL v3.0](LICENSE), the same as upstream Amethyst. The original license and credits are kept below.
+- Base: Amethyst-Android `v3_openjdk` at `b0c24f8`.
+
+## Changes from upstream
+
+**Security**
+- Saved accounts/login tokens are encrypted on the device (Android Keystore) instead of being stored in plain text.
+- App backups are disabled (`allowBackup="false"`) so saved data isn't copied out by backups.
+- The Microsoft login code is no longer written to the logs.
+- The upstream release signing keystore (`aamc_upload.jks`) was removed.
+- The optional Cosmetica cape DNS redirect to a fixed IP address was removed.
+- Added SHA-256 verification for downloaded Java runtimes. It only checks a download when an expected hash is listed, and none are listed yet because upstream doesn't publish checksums.
+
+**Branding and fixes**
+- Renamed to TRG Launcher, with a new icon and an emerald accent color, including the Play button and default profile icon.
+- The About page credits Amethyst-Android and PojavLauncher.
+- Fixed a startup crash on slow devices where the download progress service was stopped before it could start in the foreground.
+
+---
+
 <h1 align="center">Angel Aura Amethyst</h1>
 
 <img src="https://github.com/AngelAuraMC/Amethyst-Android/blob/v3_openjdk/app_pojavlauncher/src/main/assets/amethyst.png" align="left" width="130" height="130" alt="Amethyst logo">
