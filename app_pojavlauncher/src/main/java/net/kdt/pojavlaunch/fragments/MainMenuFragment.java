@@ -41,6 +41,7 @@ public class MainMenuFragment extends Fragment {
     public static final String TAG = "MainMenuFragment";
 
     private mcVersionSpinner mVersionSpinner;
+    private android.widget.TextView mTrgVersionValue;
 
     public MainMenuFragment(){
         super(R.layout.fragment_launcher);
@@ -70,6 +71,15 @@ public class MainMenuFragment extends Fragment {
             });
         } else mInstallJarButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity()));
         mEditProfileButton.setOnClickListener(v -> mVersionSpinner.openProfileEditor(requireActivity()));
+
+        // TRG Launcher: prominent version picker right above PLAY
+        mTrgVersionValue = view.findViewById(R.id.trg_version_picker_value);
+        view.findViewById(R.id.trg_version_picker_button).setOnClickListener(v -> {
+            VersionPickerDialog dialog = new VersionPickerDialog();
+            dialog.setOnVersionChangedListener(this::refreshTrgVersionLabel);
+            dialog.show(getParentFragmentManager(), VersionPickerDialog.TAG);
+        });
+        refreshTrgVersionLabel();
 
         mPlayButton.setOnClickListener(v -> {
             if (Tools.hasMods("sodium") && !(LauncherPreferences.DEFAULT_PREF.getBoolean("sodium_override", false))) {
@@ -116,6 +126,19 @@ public class MainMenuFragment extends Fragment {
     public void onResume() {
         super.onResume();
         mVersionSpinner.reloadProfiles();
+        refreshTrgVersionLabel();
+    }
+
+    /** TRG Launcher: show the current profile's Minecraft version and loader on the picker button. */
+    private void refreshTrgVersionLabel() {
+        if (mTrgVersionValue == null) return;
+        String versionId = null;
+        try {
+            LauncherProfiles.load();
+            versionId = LauncherProfiles.getCurrentProfile().lastVersionId;
+        } catch (RuntimeException ignored) {}
+        mTrgVersionValue.setText(VersionPickerDialog.describeVersion(versionId));
+        if (mVersionSpinner != null) mVersionSpinner.refreshSelectedProfile();
     }
 
     private void runInstallerWithConfirmation(boolean isCustomArgs) {

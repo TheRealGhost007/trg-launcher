@@ -353,6 +353,10 @@ public class LauncherActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         ContextExecutor.setActivity(this);
+        // TRG Launcher: continue a pending update install after the permission screen,
+        // and check GitHub for a newer release (at most once a day).
+        net.kdt.pojavlaunch.trg.TrgUpdater.onResume(this);
+        net.kdt.pojavlaunch.trg.TrgUpdater.checkOnLaunch(this);
         mInstallTracker.attach();
     }
 

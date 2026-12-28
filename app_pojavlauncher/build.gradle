@@ -4,7 +4,15 @@ plugins {
 
 static def getDate() { return new Date().format('yyyyMMdd') }
 
+// TRG Launcher build number. Bump this by 1 for every TRG release and put a matching
+// "trg-build: N" line in the GitHub release notes so the in-app updater can compare.
+def trgBuild = 2
+
 def getVersionName = {
+    return "1.1.7-trg" + trgBuild
+}
+
+def getUpstreamVersionName = {
     // Get the last version tag, as well as the short head of the last commit
     String TAG = ""
     String semVer = "1.1.7"
@@ -92,8 +100,9 @@ android {
         applicationId "org.trgmediagroup.launcher"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 10000000
+        versionCode 10000000 + trgBuild
         versionName getVersionName()
+        buildConfigField "int", "TRG_BUILD", "" + trgBuild
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
@@ -159,6 +168,18 @@ android {
         }
     }
 
+    // TRG Launcher: build one APK per CPU so each download only carries its own native libs.
+    // The other CPUs' bundled Java runtimes and LWJGL natives (assets) are removed afterwards
+    // by scripts/trg_split_apks.sh, which also re-signs with the same debug key.
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'x86_64'
+            universalApk false
+        }
+    }
+
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
@@ -188,6 +209,10 @@ afterEvaluate {
 
     tasks.withType(com.android.build.gradle.tasks.MergeSourceSetFolders).configureEach { t ->
         t.dependsOn(componentJars)
+        t.dependsOn(tasks.named('fetchBundledJres'))
+    }
+    tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach { t ->
+        t.dependsOn(tasks.named('fetchBundledJres'))
     }
 
     // Needed or else the release builds complain about undeclared dependencies
@@ -236,3 +261,70 @@ dependencies {
 
 }
 apply from: rootProject.file('gradle/prefab_bypass.gradle')
+
+// TRG Launcher: bundle the official AngelAuraMC Android Java runtimes (Java 8, 17, 21 and 25)
+// for every supported CPU so the launcher works offline and never fails with
+// "Failed to autopick runtime!". The files are not stored in git; this task downloads them
+// from the upstream GitHub releases and refuses any file whose SHA-256 does not match.
+// The app verifies the same hashes again before unpacking (BundledRuntimeInstaller).
+def bundledJreSha256 = [
+        'jre8-android-arm.tar.xz'    : '9dbee3b09af5f170e2ed9dd596bc81d0e573c88f8bf760c59c8fadbb9073d1e7',
+        'jre8-android-arm64.tar.xz'  : '9a59124d9791957d55c68be664ab76831f336cf2e1e1cd4414220c6fdbf0e06d',
+        'jre8-android-x86.tar.xz'    : 'b96ce49fab52b28688dccc1a7d85dfc6d0f4048636aac826e1967524b28f75af',
+        'jre8-android-x86_64.tar.xz' : 'b1fbcef4965c17925894febe8216d089c6dd47b37950b5f945a89616443c1d0e',
+        'jre17-android-arm.tar.xz'   : '4a9134f1ebf6340dd855805d351712462cddab6f3c2684da7e7da10ccf06648d',
+        'jre17-android-arm64.tar.xz' : 'e162c860fe05ee4a4e4af7606437419879f6c748386a7b09fa77d10db6a64091',
+        'jre17-android-x86.tar.xz'   : '223a2d54606a9eb853c8451cf1d6bda1a8f09cb357f40b790140e57d45731ed7',
+        'jre17-android-x86_64.tar.xz': '893e27d2aed8b40407f29fe939e2a0f193e5d55f72892a303db634b0808a2b61',
+        'jre21-android-arm.tar.xz'   : '96c297487def64666e379a9a363d9955c05b1a0b091b0cf24af88359a66f394a',
+        'jre21-android-arm64.tar.xz' : '8d41ec401ee59f7722df60ed991f81ad146e130452804bfdd8a05d3436f7bbfe',
+        'jre21-android-x86.tar.xz'   : '9b8c7d10c5f751acb3b33506593da44ece52a0fd03e0b3c283ba08a7f285a40f',
+        'jre21-android-x86_64.tar.xz': 'cb88723961f5f9ad63afa1f212eb199816c27cabfd7dc66567bde1d8fb69713b',
+        'jre25-android-arm.tar.xz'   : '9ae13aee9cba7b2d2d8f40965061667e876d7380d866f37a992db3eff296ffb5',
+        'jre25-android-arm64.tar.xz' : 'd3eb7afe2240c26728a1bb440502c5f18ac3883e932d202dd7f0c9bcbbce4c37',
+        'jre25-android-x86_64.tar.xz': '7fca862ee1b2d5fe23cd9c9c3d9b7ad3c241947ad1a6cc9464ef2e674867105d',
+]
+def bundledJreDir = file('src/main/assets/components/trg-jre')
+
+def sha256Of = { File f ->
+    def md = java.security.MessageDigest.getInstance('SHA-256')
+    f.withInputStream { is ->
+        byte[] buf = new byte[65536]
+        int n
+        while ((n = is.read(buf)) != -1) md.update(buf, 0, n)
+    }
+    return md.digest().collect { String.format('%02x', it) }.join()
+}
+
+tasks.register('fetchBundledJres') {
+    description = 'Downloads and SHA-256 verifies the Java runtimes bundled into the APK.'
+    outputs.dir(bundledJreDir)
+    outputs.upToDateWhen {
+        bundledJreSha256.every { name, sha ->
+            def f = new File(bundledJreDir, name)
+            f.isFile() && sha256Of(f) == sha
+        }
+    }
+    doLast {
+        bundledJreDir.mkdirs()
+        bundledJreSha256.each { name, sha ->
+            def dest = new File(bundledJreDir, name)
+            if (dest.isFile() && sha256Of(dest) == sha) return
+            def version = (name =~ /^jre(\d+)-/)[0][1]
+            def url = "https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre${version}/${name}"
+            logger.lifecycle("Downloading ${name} from ${url}")
+            def tmp = new File(bundledJreDir, name + '.part')
+            tmp.withOutputStream { out -> new URL(url).withInputStream { inp -> out << inp } }
+            def actual = sha256Of(tmp)
+            if (actual != sha) {
+                tmp.delete()
+                throw new GradleException("SHA-256 mismatch for ${name}: expected ${sha}, got ${actual}")
+            }
+            if (dest.exists()) dest.delete()
+            if (!tmp.renameTo(dest)) throw new GradleException("Could not move ${tmp} to ${dest}")
+        }
+    }
+}
+
+// Don't recompress the already-compressed runtime tarballs.
+android.androidResources.noCompress += ['xz']

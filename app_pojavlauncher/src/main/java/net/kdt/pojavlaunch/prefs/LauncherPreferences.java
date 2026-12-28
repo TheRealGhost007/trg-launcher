@@ -239,7 +239,11 @@ public class LauncherPreferences {
             ForceEnable = 3
         };
          */
-        MGConfigJson.put("enableANGLE", Tools.useANGLE ? 3 : 2);
+        // TRG Launcher: when the profile asks for ANGLE, use "Enable if possible" (1) instead of
+        // "Force enable" (3). ANGLE runs on Vulkan, and on newer GPUs (e.g. Adreno 8xx) its Vulkan
+        // init can fail; with 1 MobileGlues can fall back to the native GLES driver instead of
+        // failing to create the GL context.
+        MGConfigJson.put("enableANGLE", Tools.useANGLE ? 1 : 2);
         MGConfigJson.put("enableNoError", Integer.parseInt(DEFAULT_PREF.getString("mg_renderer_setting_errorSetting", "0")));
 
         // These guys are SwitchPreferences so they get special treatment, they need to be converted to ints

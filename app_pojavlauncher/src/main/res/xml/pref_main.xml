@@ -78,6 +78,11 @@
         android:key="trg_about_credits"
         />
 
+    <Preference
+        android:title="@string/trg_update_check_title"
+        android:key="trg_check_updates"
+        />
+
 
 
 

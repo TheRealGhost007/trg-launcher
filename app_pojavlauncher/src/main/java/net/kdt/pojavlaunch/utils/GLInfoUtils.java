@@ -163,5 +163,20 @@ public class GLInfoUtils {
         public boolean isAdreno() {
             return renderer.contains("Adreno") && vendor.equals("Qualcomm");
         }
+
+        /**
+         * TRG Launcher: Adreno 8xx (e.g. Adreno 830/840) GPUs. The bundled Mesa Turnip driver
+         * does not support these yet, so Vulkan through Turnip fails.
+         */
+        public boolean isAdreno8xx() {
+            if (!isAdreno() || renderer == null) return false;
+            int i = renderer.indexOf("Adreno");
+            while (i < renderer.length() && !Character.isDigit(renderer.charAt(i))) i++;
+            int j = i;
+            while (j < renderer.length() && Character.isDigit(renderer.charAt(j))) j++;
+            if (j - i != 3) return false;
+            int model = Integer.parseInt(renderer.substring(i, j));
+            return model >= 800 && model < 900;
+        }
     }
 }

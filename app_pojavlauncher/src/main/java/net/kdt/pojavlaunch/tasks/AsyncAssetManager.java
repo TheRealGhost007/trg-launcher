@@ -34,6 +34,9 @@ public class AsyncAssetManager {
      * @param am App context
      */
     public static void unpackRuntime(AssetManager am) {
+        // TRG Launcher: unpack the Java runtimes bundled in the APK (Java 8/17/21/25 for this
+        // device's CPU) in the background, so PLAY has a runtime ready.
+        sExecutorService.execute(() -> net.kdt.pojavlaunch.multirt.BundledRuntimeInstaller.installAll(am));
         /* Check if JRE is included */
         String rt_version = null;
         String current_rt_version = MultiRTUtils.readInternalRuntimeVersion("Internal");

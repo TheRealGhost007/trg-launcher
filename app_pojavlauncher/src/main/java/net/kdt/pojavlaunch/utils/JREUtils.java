@@ -292,8 +292,12 @@ public class JREUtils {
             }
         }
 
-        if(info.isAdreno() && !PREF_ZINK_PREFER_SYSTEM_DRIVER) {
+        // TRG Launcher: don't load the bundled Turnip driver on Adreno 8xx, which it doesn't
+        // support; use the phone's own Vulkan/GLES driver there instead.
+        if(info.isAdreno() && !info.isAdreno8xx() && !PREF_ZINK_PREFER_SYSTEM_DRIVER) {
             envMap.put("POJAV_LOAD_TURNIP", "1");
+        } else if (info.isAdreno8xx()) {
+            Log.i("JREUtils", "Adreno 8xx detected (" + info.renderer + "), not loading bundled Turnip");
         }
 
         envMap.put("DALVIK_APPLICATION", Tools.jObjectToString(activity.getApplication()));

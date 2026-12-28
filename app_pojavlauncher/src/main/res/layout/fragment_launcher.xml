@@ -98,7 +98,7 @@
 		app:drawableStartSize="@dimen/_36sdp"
 		app:drawableEndPadding="@dimen/_1sdp"
 
-		app:layout_constraintBottom_toTopOf="@id/play_button"
+		app:layout_constraintBottom_toTopOf="@id/trg_version_picker_button"
 		app:layout_constraintEnd_toStartOf="@+id/edit_profile_button"
 		app:layout_constraintStart_toStartOf="parent" />
 
@@ -124,6 +124,59 @@
 
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintTop_toTopOf="@id/mc_version_spinner" />
+
+	<!-- TRG Launcher: prominent Minecraft version picker, right above PLAY -->
+	<LinearLayout
+		android:id="@+id/trg_version_picker_button"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/_17sdp"
+		android:layout_marginTop="@dimen/_8sdp"
+		android:layout_marginBottom="@dimen/_8sdp"
+		android:background="@drawable/trg_version_button_bg"
+		android:clickable="true"
+		android:focusable="true"
+		android:gravity="center_vertical"
+		android:orientation="horizontal"
+		android:paddingStart="@dimen/_12sdp"
+		android:paddingEnd="@dimen/_12sdp"
+		android:paddingTop="@dimen/_6sdp"
+		android:paddingBottom="@dimen/_6sdp"
+		app:layout_constraintBottom_toTopOf="@id/play_button"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent">
+
+		<LinearLayout
+			android:layout_width="0dp"
+			android:layout_height="wrap_content"
+			android:layout_weight="1"
+			android:orientation="vertical">
+			<TextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="@string/trg_version_button_label"
+				android:textColor="#10B981"
+				android:textSize="@dimen/_9ssp"
+				android:textStyle="bold" />
+			<TextView
+				android:id="@+id/trg_version_picker_value"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:maxLines="1"
+				android:textColor="@color/primary_text"
+				android:textSize="@dimen/_14ssp"
+				android:textStyle="bold"
+				tools:text="Vanilla 1.21.1" />
+		</LinearLayout>
+
+		<TextView
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="▼"
+			android:textColor="#10B981"
+			android:textSize="@dimen/_12ssp" />
+	</LinearLayout>
 
 	<com.kdt.mcgui.MineButton
 		android:id="@+id/play_button"

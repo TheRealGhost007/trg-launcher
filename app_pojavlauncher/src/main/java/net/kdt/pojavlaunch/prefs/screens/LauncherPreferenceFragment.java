@@ -59,6 +59,14 @@ public class LauncherPreferenceFragment extends PreferenceFragmentCompat impleme
     }
 
     private void setupAboutPreference() {
+        Preference updatePref = findPreference("trg_check_updates");
+        if (updatePref != null) {
+            updatePref.setSummary(getString(R.string.trg_update_check_summary, BuildConfig.VERSION_NAME));
+            updatePref.setOnPreferenceClickListener(preference -> {
+                if (getActivity() != null) net.kdt.pojavlaunch.trg.TrgUpdater.checkManually(getActivity());
+                return true;
+            });
+        }
         Preference aboutPref = findPreference("trg_about_credits");
         if (aboutPref != null) {
             aboutPref.setSummary("v" + BuildConfig.VERSION_NAME + " \u2022 LGPL-3.0 \u2022 Credits");

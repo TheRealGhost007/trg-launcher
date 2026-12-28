@@ -94,6 +94,12 @@ public class mcVersionSpinner extends ExtendedTextView {
         mProfileAdapter.reloadProfiles();
     }
 
+    /** TRG Launcher: reload profiles and redraw the selected profile's label (e.g. after the version changed). */
+    public void refreshSelectedProfile(){
+        mProfileAdapter.reloadProfiles();
+        if (mSelectedIndex >= 0 && mSelectedIndex < mProfileAdapter.getCount()) setSelection(mSelectedIndex);
+    }
+
     /** Initialize various behaviors */
     private void init(){
         // Setup various attributes

@@ -449,6 +449,9 @@ public final class Tools {
         }
 
 
+        // TRG Launcher: if the background unpack has not finished (or never ran), install the
+        // bundled runtime this version needs now, before picking one.
+        net.kdt.pojavlaunch.multirt.BundledRuntimeInstaller.ensureRuntimeFor(activity.getAssets(), versionJavaRequirement);
         Runtime runtime = MultiRTUtils.forceReread(Tools.pickRuntime(minecraftProfile, versionJavaRequirement));
         JMinecraftVersionList.Version versionInfo = Tools.getVersionInfo(versionId);
 

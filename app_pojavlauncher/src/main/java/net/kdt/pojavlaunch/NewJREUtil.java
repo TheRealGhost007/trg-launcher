@@ -12,6 +12,7 @@ import android.util.Log;
 
 import com.kdt.mcgui.ProgressLayout;
 
+import net.kdt.pojavlaunch.multirt.BundledRuntimeInstaller;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper;
@@ -88,6 +89,10 @@ public class NewJREUtil {
             return true;
 
         int gameRequiredVersion = versionInfo.javaVersion.majorVersion;
+
+        // TRG Launcher: make sure the bundled runtime for this game is unpacked first, so we
+        // neither download a runtime we already ship nor fail while offline.
+        BundledRuntimeInstaller.ensureRuntimeFor(activity.getAssets(), gameRequiredVersion);
 
         LauncherProfiles.load();
         AssetManager assetManager = activity.getAssets();
@@ -214,7 +219,29 @@ public class NewJREUtil {
     // .sha256 checksum files alongside the JRE tarballs (jre{ver}-android-{arch}.tar.xz).
     // Once JRE artifacts are self-hosted or upstream publishes hashes, populate EXPECTED_JRE_SHA256
     // with "<version>-<arch>" -> "<lowercase hex sha256>" so downloads are strictly verified.
-    private static final Map<String, String> EXPECTED_JRE_SHA256 = Collections.emptyMap();
+    // TRG Launcher: pinned SHA-256 digests of the official AngelAuraMC Android JRE release
+    // tarballs (github.com/AngelAuraMC/angelauramc-openjdk-build, tags download_jre{8,17,21,25},
+    // published 2026-04-04). Downloads whose key is listed here are rejected on mismatch.
+    private static final Map<String, String> EXPECTED_JRE_SHA256;
+    static {
+        Map<String, String> m = new java.util.HashMap<>();
+        m.put("8-arm", "9dbee3b09af5f170e2ed9dd596bc81d0e573c88f8bf760c59c8fadbb9073d1e7");
+        m.put("8-arm64", "9a59124d9791957d55c68be664ab76831f336cf2e1e1cd4414220c6fdbf0e06d");
+        m.put("8-x86", "b96ce49fab52b28688dccc1a7d85dfc6d0f4048636aac826e1967524b28f75af");
+        m.put("8-x86_64", "b1fbcef4965c17925894febe8216d089c6dd47b37950b5f945a89616443c1d0e");
+        m.put("17-arm", "4a9134f1ebf6340dd855805d351712462cddab6f3c2684da7e7da10ccf06648d");
+        m.put("17-arm64", "e162c860fe05ee4a4e4af7606437419879f6c748386a7b09fa77d10db6a64091");
+        m.put("17-x86", "223a2d54606a9eb853c8451cf1d6bda1a8f09cb357f40b790140e57d45731ed7");
+        m.put("17-x86_64", "893e27d2aed8b40407f29fe939e2a0f193e5d55f72892a303db634b0808a2b61");
+        m.put("21-arm", "96c297487def64666e379a9a363d9955c05b1a0b091b0cf24af88359a66f394a");
+        m.put("21-arm64", "8d41ec401ee59f7722df60ed991f81ad146e130452804bfdd8a05d3436f7bbfe");
+        m.put("21-x86", "9b8c7d10c5f751acb3b33506593da44ece52a0fd03e0b3c283ba08a7f285a40f");
+        m.put("21-x86_64", "cb88723961f5f9ad63afa1f212eb199816c27cabfd7dc66567bde1d8fb69713b");
+        m.put("25-arm", "9ae13aee9cba7b2d2d8f40965061667e876d7380d866f37a992db3eff296ffb5");
+        m.put("25-arm64", "d3eb7afe2240c26728a1bb440502c5f18ac3883e932d202dd7f0c9bcbbce4c37");
+        m.put("25-x86_64", "7fca862ee1b2d5fe23cd9c9c3d9b7ad3c241947ad1a6cc9464ef2e674867105d");
+        EXPECTED_JRE_SHA256 = Collections.unmodifiableMap(m);
+    }
 
     private static void verifyDownloadedJreSha256(File file, int javaVersion, String arch) throws IOException {
         String actualHash = computeSha256(file);
