@@ -277,6 +277,18 @@
                 app:layout_constraintTop_toBottomOf="@+id/vprof_editor_profile_renderer"
                 tools:paddingVertical="@dimen/_12sdp" />
 
+            <!-- TRG Launcher: add performance mods to an existing Fabric/Quilt profile -->
+            <Button
+                android:id="@+id/trg_add_perf_mods_button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/trg_perf_mods_action"
+                android:textColor="#10B981"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@+id/vprof_editor_profile_angle"
+                tools:visibility="visible" />
+
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
     <LinearLayout

@@ -166,6 +166,8 @@ public class MinecraftDownloader {
             } else {
                 ensureJarFileCopy();
                 extractNatives(versionName);
+                // TRG Launcher: persist which files passed verification for faster later launches.
+                net.kdt.pojavlaunch.trg.TrgVerifiedCache.save();
             }
         }catch (InterruptedException e) {
             // Interrupted while waiting, which means that the download was cancelled.
@@ -569,7 +571,15 @@ public class MinecraftDownloader {
         }
         
         private void verifyFileSha1() throws Exception {
+            // TRG Launcher: skip the full re-hash when this exact file (path, size, mtime)
+            // already passed a SHA-1 check against the same expected hash.
+            if (mTargetPath.isFile() && mTargetPath.canRead()
+                    && net.kdt.pojavlaunch.trg.TrgVerifiedCache.isVerified(mTargetPath, mTargetSha1)) {
+                finishWithoutDownloading();
+                return;
+            }
             if(mTargetPath.isFile() && mTargetPath.canRead() && Tools.compareSHA1(mTargetPath, mTargetSha1)) {
+                net.kdt.pojavlaunch.trg.TrgVerifiedCache.markVerified(mTargetPath, mTargetSha1);
                 finishWithoutDownloading();
             } else {
                 // Rely on the download function to throw an IOE in case if the file is not
@@ -588,6 +598,8 @@ public class MinecraftDownloader {
             }catch (Exception e) {
                 if(!mSkipIfFailed) throw e;
             }
+            // TRG Launcher: ensureSha1 only returns after the downloaded file matched mTargetSha1.
+            if (Tools.isValidString(mTargetSha1)) net.kdt.pojavlaunch.trg.TrgVerifiedCache.markVerified(mTargetPath, mTargetSha1);
             mProcessedFileCounter.incrementAndGet();
         }
 

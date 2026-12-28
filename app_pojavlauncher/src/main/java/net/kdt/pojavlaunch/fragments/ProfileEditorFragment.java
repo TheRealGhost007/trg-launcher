@@ -18,6 +18,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
@@ -127,10 +128,24 @@ public class ProfileEditorFragment extends Fragment implements CropperUtils.Crop
 
         mUseANGLE.setOnClickListener(v -> mTempProfile.useANGLE = ((CheckBox) v).isChecked());
 
+
         // Set up the icon change click listener
         mProfileIcon.setOnClickListener(v -> CropperUtils.startCropper(mCropperLauncher));
 
         loadValues(LauncherPreferences.DEFAULT_PREF.getString(LauncherPreferences.PREF_KEY_CURRENT_PROFILE, ""), view.getContext());
+
+        // TRG Launcher: "Add performance mods" for existing Fabric/Quilt profiles
+        View perfButton = view.findViewById(R.id.trg_add_perf_mods_button);
+        if (perfButton != null) {
+            boolean fabricLike = mTempProfile != null
+                    && net.kdt.pojavlaunch.trg.TrgPerformanceMods.isFabricLike(mTempProfile.lastVersionId);
+            perfButton.setVisibility(fabricLike ? View.VISIBLE : View.GONE);
+            perfButton.setOnClickListener(v -> {
+                if (mTempProfile == null) return;
+                Toast.makeText(v.getContext(), R.string.trg_perf_mods_working, Toast.LENGTH_SHORT).show();
+                net.kdt.pojavlaunch.trg.TrgPerformanceMods.installAsync(v.getContext(), mTempProfile, null);
+            });
+        }
     }
 
     private View.OnClickListener getGameDirListener() {

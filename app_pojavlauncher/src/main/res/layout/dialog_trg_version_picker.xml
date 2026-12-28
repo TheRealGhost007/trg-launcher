@@ -59,6 +59,18 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- TRG Launcher: performance mods for Fabric/Quilt (enabled by default) -->
+    <CheckBox
+        android:id="@+id/trg_picker_perf_mods"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:buttonTint="#10B981"
+        android:checked="true"
+        android:text="@string/trg_perf_mods_checkbox"
+        android:textColor="@color/primary_text"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="340dp">

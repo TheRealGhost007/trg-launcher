@@ -571,4 +571,18 @@
     <string name="trg_update_permission_open">Open settings</string>
     <string name="trg_update_permission_failed">Could not open the install permission settings.</string>
     <string name="trg_update_installer_failed">Could not open the installer: %1$s</string>
+
+    <!-- TRG Launcher build 3: performance mods and verify game files -->
+    <string name="trg_perf_mods_checkbox">Install performance mods (FerriteCore, ModernFix)</string>
+    <string name="trg_perf_mods_action">Add performance mods</string>
+    <string name="trg_perf_mods_working">Downloading performance mods…</string>
+    <string name="trg_perf_installed">Installed %1$s.</string>
+    <string name="trg_perf_present">Already installed: %1$s.</string>
+    <string name="trg_perf_skipped">No %1$s build for Minecraft %2$s, skipped.</string>
+    <string name="trg_perf_failed">Could not install %1$s.</string>
+    <string name="trg_perf_nothing">Nothing to install.</string>
+    <string name="trg_perf_not_fabric">Performance mods are only for Fabric or Quilt profiles.</string>
+    <string name="trg_verify_files_title">Verify game files</string>
+    <string name="trg_verify_files_summary">Fully re-check all libraries and assets the next time you press PLAY.</string>
+    <string name="trg_verify_files_done">Game files will be fully checked the next time you press PLAY.</string>
 </resources>

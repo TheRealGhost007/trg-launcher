@@ -113,6 +113,18 @@
         app:layout_constraintStart_toStartOf="@+id/fabric_installer_loader_ver_spinner"
         app:layout_constraintTop_toBottomOf="@+id/fabric_installer_loader_ver_spinner" />
 
+    <!-- TRG Launcher: opt-in (default on) performance mods for new Fabric/Quilt profiles -->
+    <CheckBox
+        android:id="@+id/trg_perf_mods_checkbox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/trg_perf_mods_checkbox"
+        android:checked="true"
+        android:buttonTint="#10B981"
+        android:minHeight="@dimen/_30sdp"
+        app:layout_constraintStart_toStartOf="@+id/fabric_installer_only_stable_checkbox"
+        app:layout_constraintTop_toBottomOf="@+id/fabric_installer_only_stable_checkbox" />
+
     <LinearLayout
         android:id="@+id/fabric_installer_retry_layout"
         android:layout_width="match_parent"

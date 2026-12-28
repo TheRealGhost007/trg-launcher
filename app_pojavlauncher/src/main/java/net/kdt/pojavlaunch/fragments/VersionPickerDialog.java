@@ -65,6 +65,7 @@ public class VersionPickerDialog extends DialogFragment {
     }
 
     private enum Loader { VANILLA, FABRIC, FORGE, QUILT }
+    private CheckBox mPerfModsCheckbox;
 
     private static class Entry {
         final String id;       // version id to select / install for
@@ -117,6 +118,11 @@ public class VersionPickerDialog extends DialogFragment {
         mChips[1].setOnClickListener(v -> selectLoader(Loader.FABRIC));
         mChips[2].setOnClickListener(v -> selectLoader(Loader.FORGE));
         mChips[3].setOnClickListener(v -> selectLoader(Loader.QUILT));
+        mPerfModsCheckbox = view.findViewById(R.id.trg_picker_perf_mods);
+        if (mPerfModsCheckbox != null) {
+            mPerfModsCheckbox.setChecked(net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF
+                    .getBoolean(net.kdt.pojavlaunch.trg.TrgPerformanceMods.PREF_INSTALL_ON_CREATE, true));
+        }
         mSnapshots.setOnCheckedChangeListener((b, checked) -> refreshList());
         mSearch.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
@@ -184,6 +190,9 @@ public class VersionPickerDialog extends DialogFragment {
             case FORGE: mHint.setText(R.string.trg_picker_hint_forge); break;
         }
         mSnapshots.setVisibility(loader == Loader.VANILLA ? View.VISIBLE : View.GONE);
+        if (mPerfModsCheckbox != null) {
+            mPerfModsCheckbox.setVisibility(loader == Loader.FABRIC || loader == Loader.QUILT ? View.VISIBLE : View.GONE);
+        }
         loadEntries();
     }
 
@@ -413,8 +422,14 @@ public class VersionPickerDialog extends DialogFragment {
                 //noinspection ResultOfMethodCallIgnored
                 dir.mkdirs();
                 Tools.write(new File(dir, versionId + ".json").getAbsolutePath(), json);
+                final boolean perf = mPerfModsCheckbox != null && mPerfModsCheckbox.isChecked();
                 Tools.runOnUiThread(() -> {
                     setCurrentProfileVersion(versionId);
+                    // TRG Launcher: download performance mods into the current profile's mods folder.
+                    if (perf) {
+                        LauncherProfiles.load();
+                        net.kdt.pojavlaunch.trg.TrgPerformanceMods.installAsync(appCtx, LauncherProfiles.getCurrentProfile(), null);
+                    }
                     notifyChanged();
                     Toast.makeText(appCtx, appCtx.getString(R.string.trg_picker_installed, loaderName, gameVersion), Toast.LENGTH_LONG).show();
                 });

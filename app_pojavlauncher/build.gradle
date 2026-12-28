@@ -6,7 +6,7 @@ static def getDate() { return new Date().format('yyyyMMdd') }
 
 // TRG Launcher build number. Bump this by 1 for every TRG release and put a matching
 // "trg-build: N" line in the GitHub release notes so the in-app updater can compare.
-def trgBuild = 2
+def trgBuild = 3
 
 def getVersionName = {
     return "1.1.7-trg" + trgBuild

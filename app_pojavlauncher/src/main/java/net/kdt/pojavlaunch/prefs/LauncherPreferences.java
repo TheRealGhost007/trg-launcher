@@ -90,6 +90,7 @@ public class LauncherPreferences {
         PREF_DISABLE_GESTURES = DEFAULT_PREF.getBoolean("disableGestures",false);
         PREF_GAMEPAD_FORCEDSDL_PASSTHRU = DEFAULT_PREF.getBoolean("gamepadPassthruForced",false);
         PREF_DISABLE_SWAP_HAND = DEFAULT_PREF.getBoolean("disableDoubleTap", false);
+        migrateRamAllocation(ctx);
         PREF_RAM_ALLOCATION = DEFAULT_PREF.getInt("allocation", findBestRAMAllocation(ctx));
         PREF_CUSTOM_JAVA_ARGS = DEFAULT_PREF.getString("javaArgs", "");
         PREF_SUSTAINED_PERFORMANCE = DEFAULT_PREF.getBoolean("sustainedPerformance", isDevicePowerful);
@@ -150,8 +151,35 @@ public class LauncherPreferences {
      * @param ctx Context needed to get the total memory of the device.
      * @return The best default value found.
      */
+    /**
+     * TRG Launcher: one-time memory migration. Older builds defaulted to 2048 MB on 64-bit
+     * devices with 6 GB or more RAM. If the saved value is exactly that old default, move it up
+     * to the new default once. Any other saved value was chosen by the user and is kept.
+     */
+    private static void migrateRamAllocation(Context ctx) {
+        if (DEFAULT_PREF.getBoolean("trg_ram_migrated_v3", false)) return;
+        SharedPreferences.Editor e = DEFAULT_PREF.edit();
+        if (DEFAULT_PREF.contains("allocation") && DEFAULT_PREF.getInt("allocation", 0) == 2048) {
+            int deviceRam = Tools.getTotalDeviceMemory(ctx);
+            int newDefault = findBestRAMAllocation(ctx);
+            if (deviceRam >= 6144 && newDefault > 2048) {
+                e.putInt("allocation", newDefault);
+                android.util.Log.i("TRG", "Memory allocation migrated from old default 2048 MB to " + newDefault + " MB");
+            }
+        }
+        e.putBoolean("trg_ram_migrated_v3", true).apply();
+    }
+
     private static int findBestRAMAllocation(Context ctx){
         int deviceRam = Tools.getTotalDeviceMemory(ctx);
+        // TRG Launcher: about 40% of total RAM, at least 2048 MB and at most 6144 MB,
+        // and never more than total RAM minus 1.5 GB so Android keeps room to breathe.
+        if (!is32BitsDevice() && deviceRam >= 4096) {
+            int target = Math.round(deviceRam * 0.40f);
+            target = Math.max(2048, Math.min(6144, target));
+            target = Math.min(target, deviceRam - 1536);
+            return Math.max(1024, (target / 128) * 128);
+        }
         if (deviceRam < 1024) return 296;
         if (deviceRam < 1536) return 448;
         if (deviceRam < 2048) return 656;

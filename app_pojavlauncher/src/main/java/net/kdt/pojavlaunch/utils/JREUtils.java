@@ -375,6 +375,15 @@ public class JREUtils {
         purgeArg(userArgs, "-XX:ActiveProcessorCount");
 
         //Add automatically generated args
+        // TRG Launcher: conservative GC defaults for Java 17+ when the user has not set custom args.
+        if (runtime != null && runtime.javaVersion >= 17 && (userArgsString == null || userArgsString.trim().isEmpty())) {
+            userArgs.add("-XX:+UseG1GC");
+            userArgs.add("-XX:MaxGCPauseMillis=50");
+            userArgs.add("-XX:+ParallelRefProcEnabled");
+            userArgs.add("-XX:+DisableExplicitGC");
+            Log.i("JREUtils", "TRG: added default G1GC flags for Java " + runtime.javaVersion);
+        }
+
         userArgs.add("-Xms" + LauncherPreferences.PREF_RAM_ALLOCATION + "M");
         userArgs.add("-Xmx" + LauncherPreferences.PREF_RAM_ALLOCATION + "M");
         if(LOCAL_RENDERER != null) userArgs.add("-Dorg.lwjgl.opengl.libname=" + graphicsLib);

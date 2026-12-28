@@ -29,6 +29,8 @@ import net.kdt.pojavlaunch.modloaders.ModloaderDownloadListener;
 import net.kdt.pojavlaunch.modloaders.ModloaderListenerProxy;
 import net.kdt.pojavlaunch.modloaders.modpacks.SelfReferencingFuture;
 import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper;
+import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles;
+import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile;
 
 import java.io.File;
 import java.io.IOException;
@@ -46,6 +48,9 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
     private FabricVersion[] mLoaderVersionArray;
     private Future<?> mLoaderVersionFuture;
     private String mSelectedLoaderVersion;
+    private CheckBox mPerfModsCheckbox;
+    private boolean mInstallPerfMods = true;
+    private java.util.Set<String> mProfileKeysBefore;
     private ProgressBar mProgressBar;
     private Button mStartButton;
     private View mRetryView;
@@ -74,6 +79,15 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
         mRetryView = view.findViewById(R.id.fabric_installer_retry_layout);
         mOnlyStableCheckbox = view.findViewById(R.id.fabric_installer_only_stable_checkbox);
         mOnlyStableCheckbox.setOnCheckedChangeListener(this);
+        // TRG Launcher: performance mods option (enabled by default)
+        mPerfModsCheckbox = view.findViewById(R.id.trg_perf_mods_checkbox);
+        if (mPerfModsCheckbox != null) {
+            mPerfModsCheckbox.setChecked(net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF
+                    .getBoolean(net.kdt.pojavlaunch.trg.TrgPerformanceMods.PREF_INSTALL_ON_CREATE, true));
+            mPerfModsCheckbox.setOnCheckedChangeListener((b, checked) ->
+                    net.kdt.pojavlaunch.prefs.LauncherPreferences.DEFAULT_PREF.edit()
+                            .putBoolean(net.kdt.pojavlaunch.trg.TrgPerformanceMods.PREF_INSTALL_ON_CREATE, checked).apply());
+        }
         view.findViewById(R.id.fabric_installer_retry_button).setOnClickListener(this::onClickRetry);
         ((TextView)view.findViewById(R.id.fabric_installer_label_loader_ver)).setText(getString(R.string.fabric_dl_loader_version, mFabriclikeUtils.getName()));
         ModloaderListenerProxy proxy = getListenerProxy();
@@ -100,6 +114,9 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
             Toast.makeText(v.getContext(), R.string.tasks_ongoing, Toast.LENGTH_LONG).show();
             return;
         }
+        mInstallPerfMods = mPerfModsCheckbox == null || mPerfModsCheckbox.isChecked();
+        LauncherProfiles.load();
+        mProfileKeysBefore = new java.util.HashSet<>(LauncherProfiles.mainProfileJson.profiles.keySet());
         ModloaderListenerProxy proxy = new ModloaderListenerProxy();
         FabriclikeDownloadTask fabricDownloadTask = new FabriclikeDownloadTask(proxy, mFabriclikeUtils,
                 mSelectedGameVersion, mSelectedLoaderVersion, true);
@@ -123,6 +140,21 @@ public abstract class FabriclikeInstallFragment extends Fragment implements Modl
 
     @Override
     public void onDownloadFinished(File downloadedFile) {
+        // TRG Launcher: download performance mods into the new profile's mods folder.
+        if (mInstallPerfMods && mProfileKeysBefore != null) {
+            try {
+                LauncherProfiles.load();
+                for (java.util.Map.Entry<String, MinecraftProfile> e : LauncherProfiles.mainProfileJson.profiles.entrySet()) {
+                    if (!mProfileKeysBefore.contains(e.getKey())) {
+                        Context app = requireContext().getApplicationContext();
+                        net.kdt.pojavlaunch.trg.TrgPerformanceMods.installAsync(app, e.getValue(), null);
+                        break;
+                    }
+                }
+            } catch (RuntimeException e) {
+                android.util.Log.w("TrgPerfMods", "Could not find the new profile", e);
+            }
+        }
         Tools.runOnUiThread(()->{
 
             getListenerProxy().detachListener();
